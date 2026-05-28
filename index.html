@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TeenInvest Academy - Beta Version</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght=300;400;500;600&display=swap');
+    *{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --g: #10b981; --gd: #064e3b; --gl: #d1fae5;
+      --bg: #0b0f17; --bg2: #1e293b; --bg3: #334155;
+      --txt: #f8fafc; --txt2: #94a3b8; --txt3: #34d399;
+      --border: rgba(52,211,153,0.15);
+    }
+    body{background:var(--bg);color:var(--txt);font-family:'Plus Jakarta Sans',sans-serif;min-height:100vh}
+    h1,h2,h3,h4,.nav-logo,.port-value,.stat-num,.rank{font-family:'Inter',sans-serif;letter-spacing:-0.02em}
+    .screen{display:none;padding:0}
+    .screen.active{display:block}
+
+    /* NAV */
+    nav{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.5rem;border-bottom:1px solid var(--border);background:rgba(11,15,23,0.95);position:sticky;top:0;z-index:100;backdrop-filter:blur(8px)}
+    .nav-logo{font-weight:800;font-size:20px;color:var(--txt3)}
+    .nav-logo span{color:var(--txt)}
+    .nav-right{display:flex;align-items:center;gap:12px}
+    .nav-tabs{display:flex;gap:6px}
+    .nav-tab{background:none;border:none;color:var(--txt2);font-size:13px;font-weight:500;padding:8px 14px;border-radius:8px;cursor:pointer;transition:all .2s}
+    .nav-tab:hover{background:var(--bg3);color:var(--txt)}
+    .nav-tab.active{background:var(--g);color:#fff}
+    .nav-cash{font-size:13px;font-weight:600;color:var(--txt3);background:var(--bg2);padding:8px 14px;border-radius:8px;border:1px solid var(--border)}
+    .btn-lang{background:rgba(52,211,153,0.1);border:1px solid var(--border);color:var(--txt);font-size:12px;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:600}
+    .btn-lang:hover{background:var(--g);color:#fff}
+
+    /* USERNAME MODAL */
+    .user-modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:500;display:flex;align-items:center;justify-content:center;padding:1rem}
+    .user-modal{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:2rem;max-width:400px;width:100%;text-align:center}
+    .user-modal h2{margin-bottom:1rem;font-size:1.4rem}
+    .user-modal p{font-size:13px;color:var(--txt2);margin-bottom:1.5rem;line-height:1.5}
+
+    /* HOME */
+    .hero{padding:4rem 1.5rem 3rem;text-align:center}
+    .hero-badge{display:inline-block;background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.3);color:var(--txt3);font-size:12px;font-weight:600;padding:6px 16px;border-radius:20px;margin-bottom:1.5rem}
+    .hero h1{font-size:clamp(2.2rem,5vw,3.5rem);font-weight:800;line-height:1.15;margin-bottom:1.2rem}
+    .hero h1 em{color:var(--txt3);font-style:normal}
+    .hero p{color:var(--txt2);font-size:16px;max-width:520px;margin:0 auto 2.5rem;line-height:1.6}
+    .btn-primary{background:var(--g);color:#fff;border:none;padding:12px 28px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;transition:all .2s}
+    .btn-primary:hover{background:#059669;transform:translateY(-1px)}
+    .btn-ghost{background:var(--bg2);color:var(--txt);border:1px solid var(--border);padding:12px 24px;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;transition:all .2s}
+    .btn-ghost:hover{border-color:var(--txt3);background:var(--bg3)}
+    .hero-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+
+    /* STATS ROW */
+    .stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);margin:3rem 0 0}
+    .stat-box{background:var(--bg);padding:1.5rem;text-align:center}
+    .stat-num{font-size:2rem;font-weight:800;color:var(--txt3)}
+    .stat-lbl{font-size:12px;color:var(--txt2);margin-top:4px;text-transform:uppercase;letter-spacing:1px}
+
+    /* MODULES */
+    .section{padding:2.5rem 1.5rem;max-width:1000px;margin:0 auto}
+    .section-header{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:1.5rem}
+    .section-title{font-size:1.25rem;font-weight:700}
+    .section-sub{font-size:13px;color:var(--txt2)}
+    .modules-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+    .module-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:1.5rem;cursor:pointer;transition:all .2s;position:relative}
+    .module-card:hover{border-color:var(--txt3);transform:translateY(-2px)}
+    .module-card.locked{opacity:.4;cursor:not-allowed}
+    .module-card.locked:hover{border-color:var(--border);transform:none}
+    .module-icon{font-size:26px;margin-bottom:1rem}
+    .module-card h3{font-size:15px;font-weight:700;margin-bottom:6px}
+    .module-card p{font-size:13px;color:var(--txt2);line-height:1.5}
+    .module-tag{position:absolute;top:12px;right:12px;font-size:11px;font-weight:600;padding:4px 10px;border-radius:20px}
+    .tag-new{background:rgba(59,130,246,0.15);color:#60a5fa}
+    .tag-locked{background:rgba(255,255,255,0.05);color:var(--txt2)}
+    .tag-done{background:rgba(16,185,129,0.15);color:var(--txt3)}
+
+    /* PORTFOLIO & CHART */
+    .portfolio-header{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.5rem;margin-bottom:1.5rem}
+    .port-value{font-size:2.5rem;font-weight:800;letter-spacing:-1px}
+    .port-change{font-size:14px;margin-top:4px;font-weight:500}
+    .up{color:var(--txt3)} .down{color:#f87171}
+    
+    .chart-container{position:relative;width:100%;height:200px;margin-top:1.2rem;background:rgba(11,15,23,0.6);border-radius:10px;padding:12px;border:1px solid rgba(255,255,255,0.03)}
+    .chart-title-badge{position:absolute;top:12px;left:12px;background:rgba(255,255,255,0.07);padding:4px 10px;border-radius:6px;font-size:11px;font-weight:700;text-transform:uppercase}
+    canvas{width:100%;height:100%}
+
+    .holdings-list{display:flex;flex-direction:column;gap:10px}
+    .holding-row{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:1.2rem 1.5rem;display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:all .2s;}
+    .holding-row:hover{border-color:var(--txt3);background:rgba(52,211,153,0.03);transform:scale(1.005)}
+    .holding-row.selected-stock{border-color:var(--g);background:rgba(16,185,129,0.05)}
+    .holding-left{display:flex;align-items:center;gap:14px}
+    .ticker-badge{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px}
+    .holding-name{font-weight:600;font-size:15px}
+    .holding-shares{font-size:13px;color:var(--txt2);margin-top:2px}
+    .holding-right{text-align:right}
+    .holding-value{font-weight:600;font-size:15px}
+    .holding-change{font-size:13px;margin-top:2px}
+    
+    .trade-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:1rem}
+    .trade-input{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:12px 16px;color:var(--txt);font-family:inherit;font-size:14px;width:100%}
+    .trade-input:focus{outline:none;border-color:var(--txt3)}
+    
+    .trade-box{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.5rem;transition:all 0.3s ease;}
+    .trade-box.highlight{border-color:var(--g);box-shadow:0 0 15px rgba(16,185,129,0.15);transform:translateY(-2px)}
+
+    /* LEADERBOARD */
+    .board-list{display:flex;flex-direction:column;gap:10px}
+    .board-row{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:1rem 1.5rem;display:flex;align-items:center;gap:16px}
+    .board-row.you{border-color:var(--txt3);background:rgba(52,211,153,0.03)}
+    .rank{font-weight:800;font-size:1.1rem;min-width:32px;color:var(--txt2)}
+    .board-name{flex:1;font-size:15px;font-weight:600}
+    .board-ret{font-size:14px;font-weight:600}
+
+    /* LESSON MODAL */
+    .lesson-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:200;display:flex;align-items:center;justify-content:center;padding:1rem}
+    .lesson-modal{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:2rem;max-width:540px;width:100%;max-height:85vh;overflow-y:auto}
+    .lesson-modal h2{font-size:1.4rem;font-weight:800;margin-bottom:1rem}
+    .lesson-modal p{font-size:14px;color:var(--txt2);line-height:1.7;margin-bottom:1.2rem}
+    .lesson-quiz{background:var(--bg3);border-radius:12px;padding:1.25rem;margin-top:1.5rem}
+    .lesson-quiz p{color:var(--txt);font-weight:600;margin-bottom:1rem}
+    .quiz-opt{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:12px 16px;font-size:14px;cursor:pointer;margin-bottom:8px;transition:all .2s;width:100%;text-align:left;color:var(--txt);font-family:inherit}
+    .quiz-opt:hover{border-color:var(--txt3);background:rgba(52,211,153,.03)}
+    .quiz-opt.correct{border-color:var(--g);background:rgba(16,185,129,.15);color:var(--txt3);font-weight:600}
+    .quiz-opt.wrong{border-color:#ef4444;background:rgba(239,68,68,.1);color:#fca5a5}
+    .close-btn{background:none;color:var(--txt2);font-size:20px;float:right;cursor:pointer;border:none}
+    .close-btn:hover{color:var(--txt)}
+    
+    .toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%);background:var(--g);color:#fff;padding:12px 24px;border-radius:30px;font-size:14px;font-weight:600;z-index:300;animation:fadeup .3s ease;box-shadow:0 10px 25px -5px rgba(16,185,129,0.4)}
+    @keyframes fadeup{from{opacity:0;transform:translateX(-50%) translateY(10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+    .streak-row{display:flex;gap:8px;margin-top:1rem}
+    .streak-dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--txt2)}
+    .streak-dot.done{background:var(--g);border-color:var(--g);color:#fff}
+    .streak-dot.today{border-color:var(--txt3);color:var(--txt3)}
+  </style>
+</head>
+<body>
+
+<div class="user-modal-overlay" id="usernameOverlay" style="display:none">
+  <div class="user-modal">
+    <h2 id="userModalTitle">Welcome to TeenInvest!</h2>
+    <p id="userModalDesc">Please enter a username to start trading and join the school leaderboard simulation.</p>
+    <input type="text" class="trade-input" id="usernameInput" placeholder="e.g. MinhAn_Amser" maxlength="15" style="margin-bottom:1.25rem; text-align:center;">
+    <button class="btn-primary" style="width:100%" onclick="saveUsername()" id="userModalBtn">Join Academy</button>
+  </div>
+</div>
+
+<nav>
+  <div class="nav-logo">Teen<span>Invest</span></div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" id="tab-home" onclick="show('home')">Home</button>
+    <button class="nav-tab" id="tab-learn" onclick="show('learn')">Learn</button>
+    <button class="nav-tab" id="tab-portfolio" onclick="show('portfolio')">Portfolio</button>
+    <button class="nav-tab" id="tab-leaderboard" onclick="show('leaderboard')">Ranks</button>
+  </div>
+  <div class="nav-right">
+    <button class="btn-lang" id="langBtn" onclick="toggleLanguage()">EN</button>
+    <div class="nav-cash" id="cashDisplay">💵 $10,000</div>
+  </div>
+</nav>
+
+<!-- HOME SCREEN -->
+<div class="screen active" id="home">
+  <div class="hero">
+    <div class="hero-badge" id="heroBadge">🚀 #1 investing platform for students</div>
+    <h1 id="heroTitle">Learn to grow your<br><em>money</em> from day one</h1>
+    <p id="heroDesc">Trade real stocks with virtual cash. Master investing before everyone else. Your future self will thank you.</p>
+    <div class="hero-btns">
+      <button class="btn-primary" id="heroBtnTrade" onclick="show('portfolio')">Start Trading →</button>
+      <button class="btn-ghost" id="heroBtnLearn" onclick="show('learn')">Take a Lesson</button>
+    </div>
+  </div>
+  <div class="stats-row">
+    <div class="stat-box"><div class="stat-num">12K+</div><div class="stat-lbl" id="lblSchools">Students</div></div>
+    <div class="stat-box"><div class="stat-num">48</div><div class="stat-lbl" id="lblStudents">Schools</div></div>
+    <div class="stat-box"><div class="stat-num">$0</div><div class="stat-lbl" id="lblToStart">To Start</div></div>
+  </div>
+  <div class="section">
+    <div class="section-header">
+      <span class="section-title" id="lblYourProgress">Your progress</span>
+      <span class="section-sub" id="lblDayStreak">Day streak</span>
+    </div>
+    <div class="streak-row" id="streakRow"></div>
+    <div style="margin-top:3rem">
+      <div class="section-header">
+        <span class="section-title" id="lblTodayMarket">Today's market</span>
+        <span class="section-sub up" id="mktStatus">▲ Real-time simulation active (Click ticker to trade)</span>
+      </div>
+      <div class="holdings-list" id="quickMarket"></div>
+    </div>
+  </div>
+</div>
+
+<!-- LEARN SCREEN -->
+<div class="screen" id="learn">
+  <div class="section">
+    <div class="section-header">
+      <span class="section-title" id="lblAcademy">Academy (Beta v1.0)</span>
+      <span class="section-sub" id="progressLabel">0/6 complete</span>
+    </div>
+    <div class="modules-grid" id="modulesGrid"></div>
+  </div>
+</div>
+
+<!-- PORTFOLIO SCREEN -->
+<div class="screen" id="portfolio">
+  <div class="section">
+    <div class="portfolio-header">
+      <div style="font-size:13px;color:var(--txt2);margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px" id="lblPortValue">Portfolio Value</div>
+      <div class="port-value" id="portValue">$10,000.00</div>
+      <div class="port-change up" id="portChange">+$0.00 (0.00%) total</div>
+      
+      <div class="chart-container">
+        <div class="chart-title-badge" id="chartTitleBadge">Portfolio Overview</div>
+        <canvas id="liveChart"></canvas>
+      </div>
+    </div>
+    <div style="margin-bottom:2rem">
+      <div class="section-header">
+        <span class="section-title" id="lblHoldings">Holdings</span>
+        <span class="section-sub" id="holdCount">0 positions</span>
+      </div>
+      <div class="holdings-list" id="holdingsList"></div>
+    </div>
+    
+    <div class="trade-box" id="tradeZone">
+      <div class="section-title" style="margin-bottom:1rem" id="lblQuickTrade">Quick Trade</div>
+      <div class="trade-row">
+        <select class="trade-input" id="tradeSymbol" onchange="onSelectChange(this.value)">
+          <!-- Tự động điền qua JS -->
+        </select>
+        <input type="number" class="trade-input" id="tradeQty" placeholder="Shares" min="1" value="1">
+      </div>
+      <div class="trade-row" style="margin-top:10px">
+        <button class="btn-primary" id="btnBuy" onclick="executeTrade('buy')" style="width:100%">Buy</button>
+        <button class="btn-ghost" id="btnSell" onclick="executeTrade('sell')" style="width:100%">Sell</button>
+      </div>
+      <div id="tradeMsg" style="font-size:13px;color:var(--txt3);margin-top:10px;min-height:18px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- LEADERBOARD SCREEN -->
+<div class="screen" id="leaderboard">
+  <div class="section">
+    <div class="section-header">
+      <span class="section-title" id="lblLeaderboard">School Rankings</span>
+      <span class="section-sub" id="lblThisWeek">This week</span>
+    </div>
+    <div class="board-list" id="boardList"></div>
+  </div>
+</div>
+
+<!-- LESSON MODAL -->
+<div class="lesson-overlay" id="lessonOverlay" style="display:none">
+  <div class="lesson-modal">
+    <button class="close-btn" onclick="closeLesson()">✕</button>
+    <div id="lessonContent"></div>
+  </div>
+</div>
+
+<script>
+const PRICES = {AAPL:187.20,TSLA:248.50,NVDA:875.00,MSFT:415.10,AMZN:182.40,GOOGL:175.60};
+const TRENDS = {AAPL:0, TSLA:0, NVDA:0, MSFT:0, AMZN:0, GOOGL:0}; 
+const COLORS = {AAPL:'#3b82f6',TSLA:'#ef4444',NVDA:'#10b981',MSFT:'#0284c7',AMZN:'#f59e0b',GOOGL:'#10b981'};
+
+const STOCK_HISTORIES = {
+  AAPL: Array(25).fill(187.20),
+  TSLA: Array(25).fill(248.50),
+  NVDA: Array(25).fill(875.00),
+  MSFT: Array(25).fill(415.10),
+  AMZN: Array(25).fill(182.40),
+  GOOGL: Array(25).fill(175.60)
+};
+
+let state = {
+  lang: 'EN',
+  username: '',
+  cash: 10000,
+  holdings: {},
+  portfolioHistory: [10000, 10000, 10000, 10000, 10000],
+  completedLessons: [], // Chứa ID các bài đã vượt qua bài test
+  selectedStock: null
+};
+
+const I18N = {
+  EN: {
+    tabs: ['Home', 'Learn', 'Portfolio', 'Ranks'],
+    heroBadge: '🚀 #1 investing platform for students',
+    heroTitle: 'Learn to grow your<br><em>money</em> from day one',
+    heroDesc: 'Trade real stocks with virtual cash. Master investing before everyone else. Your future self will thank you.',
+    btnStart: 'Start Trading →',
+    btnLesson: 'Take a Lesson',
+    students: 'Students',
+    schools: 'Schools',
+    toStart: 'To Start',
+    yourProgress: 'Your progress',
+    dayStreak: 'Day streak',
+    todayMarket: 'Today\'s market',
+    academy: 'Academy (Beta v1.0)',
+    complete: 'complete',
+    portValue: 'Portfolio Value',
+    allTime: 'total',
+    holdings: 'Holdings',
+    positions: 'positions',
+    noHoldings: 'No holdings yet. Click any stock above or buy below!',
+    quickTrade: 'Quick Trade',
+    buy: 'Buy',
+    sell: 'Sell',
+    rankTitle: 'School Rankings',
+    thisWeek: 'This week',
+    msgShares: 'Shares',
+    msgValidQty: 'Enter a valid quantity.',
+    msgNoCash: 'Not enough cash! Need $',
+    msgOnlyHave: 'You only have {have} share(s).',
+    msgLockErr: 'Complete previous lessons first!',
+    tagDone: 'Done ✓',
+    tagLocked: 'Locked',
+    tagNew: 'New',
+    quizCorrect: '🎉 Correct! Lesson complete.',
+    quizWrong: 'Not quite — try again!',
+    tech: 'Technology',
+    you: 'you',
+    uModalTitle: 'Welcome to TeenInvest!',
+    uModalDesc: 'Please enter a username to start trading and join the school leaderboard simulation.',
+    uModalBtn: 'Join Academy'
+  },
+  VIE: {
+    tabs: ['Trang chủ', 'Học tập', 'Tài sản', 'Xếp hạng'],
+    heroBadge: '🚀 Nền tảng đầu tư số 1 cho học sinh',
+    heroTitle: 'Học cách sinh lời<br><em>tiền bạc</em> từ ngày đầu tiên',
+    heroDesc: 'Giao dịch cổ phiếu thật bằng tiền ảo. Làm chủ đầu tư trước mọi người. Tương lai sẽ cảm ơn bạn.',
+    btnStart: 'Bắt đầu giao dịch →',
+    btnLesson: 'Học bài mới',
+    students: 'Học sinh',
+    schools: 'Trường học',
+    toStart: 'Vốn khởi đầu',
+    yourProgress: 'Tiến độ của bạn',
+    dayStreak: 'Chuỗi ngày liên tục',
+    todayMarket: 'Thị trường hôm nay',
+    academy: 'Học viện (Beta v1.0)',
+    complete: 'hoàn thành',
+    portValue: 'Giá trị tài sản',
+    allTime: 'tổng cộng',
+    holdings: 'Cổ phiếu sở hữu',
+    positions: 'danh mục',
+    noHoldings: 'Chưa có cổ phiếu nào. Hãy click vào mã cổ phiếu để giao dịch!',
+    quickTrade: 'Giao dịch nhanh',
+    buy: 'Mua',
+    sell: 'Bán',
+    rankTitle: 'Bảng xếp hạng trường',
+    thisWeek: 'Tuần này',
+    msgShares: 'Số lượng',
+    msgValidQty: 'Vui lòng nhập số lượng hợp lệ.',
+    msgNoCash: 'Không đủ tiền mặt! Cần $',
+    msgOnlyHave: 'Bạn chỉ sở hữu {have} cổ phiếu.',
+    msgLockErr: 'Vui lòng hoàn thành bài học trước đó!',
+    tagDone: 'Xong ✓',
+    tagLocked: 'Khóa',
+    tagNew: 'Mới',
+    quizCorrect: '🎉 Chính xác! Hoàn thành bài học.',
+    quizWrong: 'Chưa đúng — hãy chọn lại nhé!',
+    tech: 'Công nghệ',
+    you: 'bạn',
+    uModalTitle: 'Chào mừng tới TeenInvest!',
+    uModalDesc: 'Vui lòng tạo một tên người dùng (username) để bắt đầu giao dịch và tham gia bảng xếp hạng.',
+    uModalBtn: 'Vào học viện'
+  }
+};
+
+// DỮ LIỆU ĐẦY ĐỦ 6 BÀI HỌC CHO PHIÊN BẢN BETA
+const modulesData = {
+  stocks: {
+    icon: '📊',
+    EN: { title: '1. What are stocks?', desc: 'Ownership shares and how market exchanges work.', text: 'A stock represents a small piece of ownership in a company. When you buy Apple stock, you literally own a tiny slice of Apple.', q: 'What does owning a stock mean?', opts: ['You lent money to a company', 'You own a piece of the company', 'You work for the company'], ans: 1 },
+    VIE: { title: '1. Cổ phiếu là gì?', desc: 'Cổ phần sở hữu và cách sàn giao dịch vận hành.', text: 'Cổ phiếu đại diện cho một phần sở hữu nhỏ trong một công ty. Khi bạn mua cổ phiếu Apple, bạn thực sự sở hữu một phần cực nhỏ của Apple.', q: 'Sở hữu một cổ phiếu có nghĩa là gì?', opts: ['Bạn cho công ty vay tiền', 'Bạn sở hữu một phần công ty', 'Bạn làm việc cho công ty đó'], ans: 1 }
+  },
+  buy: {
+    icon: '💸',
+    EN: { title: '2. How to Buy & Sell', desc: 'Market orders versus limit orders.', text: 'A market order buys or sells immediately at the current market price. A limit order lets you specify a maximum or minimum price you are willing to accept.', q: 'Which order type executes instantly at the current price?', opts: ['Market order', 'Limit order', 'Stop order'], ans: 0 },
+    VIE: { title: '2. Cách Mua & Bán', desc: 'Sự khác biệt giữa lệnh thị trường và lệnh giới hạn.', text: 'Lệnh thị trường thực hiện mua hoặc bán ngay lập tức với mức giá hiện tại. Lệnh giới hạn cho phép bạn tự đặt mức giá trần hoặc giá sàn mong muốn.', q: 'Loại lệnh nào khớp ngay lập tức với giá thị trường hiện tại?', opts: ['Lệnh thị trường', 'Lệnh giới hạn', 'Lệnh dừng'], ans: 0 }
+  },
+  compounding: {
+    icon: '⏳',
+    EN: { title: '3. Compound Interest', desc: 'The magic math of building long term wealth.', text: 'Compound interest is earning interest on interest. Over years, it turns small consistent savings into huge portfolios.', q: 'What makes compound interest so powerful?', opts: ['It gives quick returns in 1 day', 'It grows exponentially over time', 'It protects stocks from falling'], ans: 1 },
+    VIE: { title: '3. Lãi suất kép', desc: 'Phép toán kỳ diệu giúp tích lũy tài sản dài hạn.', text: 'Lãi suất kép là việc tái đầu tư khoản tiền lời để tiếp tục sinh lời trên chính số tiền đó. Qua thời gian, nó biến các khoản tích lũy nhỏ thành khối tài sản lớn.', q: 'Yếu tố nào làm nên sức mạnh của lãi suất kép?', opts: ['Nó cho lợi nhuận cực nhanh sau 1 ngày', 'Nó tăng trưởng theo cấp số nhân qua thời gian', 'Nó bảo vệ cổ phiếu không bao giờ giảm'], ans: 1 }
+  },
+  diversify: {
+    icon: '🧺',
+    EN: { title: '4. Diversification', desc: 'Why you shouldn’t put all eggs in one basket.', text: 'Diversification means spreading your money across different companies or sectors (Tech, Energy, Health) to reduce the impact if one stock crashes.', q: 'Why do investors diversify their portfolio?', opts: ['To lower total investment risks', 'To avoid paying transaction taxes', 'To guarantee 100% winning odds'], ans: 0 },
+    VIE: { title: '4. Đa dạng hóa', desc: 'Tại sao không nên bỏ hết trứng vào một giỏ.', text: 'Đa dạng hóa danh mục là chia dòng vốn vào nhiều cổ phiếu hoặc lĩnh vực khác nhau (Công nghệ, Y tế, Năng lượng) nhằm giảm thiểu rủi ro khi một mã lao dốc.', q: 'Tại sao các nhà đầu tư phải đa dạng hóa danh mục?', opts: ['Để giảm bớt rủi ro tổng thể', 'Để né tránh các loại thuế giao dịch', 'Để đảm bảo tỉ lệ thắng 100%'], ans: 0 }
+  },
+  analysis: {
+    icon: '📈',
+    EN: { title: '5. Technical vs Fundamental', desc: 'Charts reading vs financial health reports.', text: 'Fundamental analysis looks at revenue and profit. Technical analysis focuses on price charts and historical trends.', q: 'Which analysis focuses primarily on financial balance sheets?', opts: ['Technical Analysis', 'Fundamental Analysis', 'Sentiment Analysis'], ans: 1 },
+    VIE: { title: '5. Phân tích Kỹ thuật & Cơ bản', desc: 'Đọc biểu đồ nến vs Đọc báo cáo tài chính.', text: 'Phân tích cơ bản định giá công ty dựa trên doanh thu, lợi nhuận. Phân tích kỹ thuật chỉ tập trung nghiên cứu đồ thị nến và xu hướng giá lịch sử.', q: 'Phương pháp phân tích nào tập trung vào báo cáo tài chính doanh nghiệp?', opts: ['Phân tích kỹ thuật', 'Phân tích cơ bản', 'Phân tích tâm lý thị trường'], ans: 1 }
+  },
+  risk: {
+    icon: '⚖️',
+    EN: { title: '6. Risk Management', desc: 'Set stop-losses and emotional discipline.', text: 'Never invest money you cannot afford to lose. Setting strict rules like stop-losses helps prevent massive structural damage to your wallet.', q: 'What is a stop-loss designed to do?', opts: ['Automatically sell to limit heavy losses', 'Borrow free money from banks', 'Predict tomorrow’s exact price'], ans: 0 },
+    VIE: { title: '6. Quản trị rủi ro', desc: 'Cách đặt cắt lỗ và kỷ luật tâm lý giao dịch.', text: 'Không bao giờ đầu tư số tiền mà bạn không thể chịu tổn thất. Đặt các quy tắc nghiêm ngặt như cắt lỗ (stop-loss) giúp bảo vệ tài khoản khỏi những đợt sập mạnh.', q: 'Mục đích chính của lệnh cắt lỗ (stop-loss) là gì?', opts: ['Tự động bán để giới hạn khoản lỗ nặng', 'Vay thêm tiền miễn phí từ sàn', 'Dự đoán chính xác giá ngày mai'], ans: 0 }
+  }
+};
+const moduleOrder = ['stocks', 'buy', 'compounding', 'diversify', 'analysis', 'risk'];
+
+function loadState() {
+  const saved = localStorage.getItem('teen_invest_state_v3');
+  if (saved) {
+    try { state = { ...state, ...JSON.parse(saved) }; } catch (e) {}
+  }
+}
+function saveState() {
+  localStorage.setItem('teen_invest_state_v3', JSON.stringify(state));
+}
+
+function checkUsername() {
+  if (!state.username || state.username.trim() === '') {
+    document.getElementById('usernameOverlay').style.display = 'flex';
+    updateUsernameModalLanguage();
+  }
+}
+function updateUsernameModalLanguage() {
+  const lang = state.lang;
+  document.getElementById('userModalTitle').textContent = I18N[lang].uModalTitle;
+  document.getElementById('userModalDesc').textContent = I18N[lang].uModalDesc;
+  document.getElementById('userModalBtn').textContent = I18N[lang].uModalBtn;
+}
+function saveUsername() {
+  const input = document.getElementById('usernameInput').value.trim();
+  if (input === '') return;
+  state.username = input;
+  saveState();
+  document.getElementById('usernameOverlay').style.display = 'none';
+  showToast('Welcome, ' + input + '! 🎉');
+  if (document.getElementById('leaderboard').classList.contains('active')) renderBoard();
+}
+
+function updateUI() {
+  const lang = state.lang;
+  const data = I18N[lang];
+
+  document.getElementById('tab-home').textContent = data.tabs[0];
+  document.getElementById('tab-learn').textContent = data.tabs[1];
+  document.getElementById('tab-portfolio').textContent = data.tabs[2];
+  document.getElementById('tab-leaderboard').textContent = data.tabs[3];
+  document.getElementById('langBtn').textContent = lang;
+
+  document.getElementById('heroBadge').textContent = data.heroBadge;
+  document.getElementById('heroTitle').innerHTML = data.heroTitle;
+  document.getElementById('heroDesc').textContent = data.heroDesc;
+  document.getElementById('heroBtnTrade').textContent = data.btnStart;
+  document.getElementById('heroBtnLearn').textContent = data.btnLesson;
+  document.getElementById('lblSchools').textContent = data.schools;
+  document.getElementById('lblStudents').textContent = data.students;
+  document.getElementById('lblToStart').textContent = data.toStart;
+  document.getElementById('lblYourProgress').textContent = data.yourProgress;
+  document.getElementById('lblDayStreak').textContent = data.dayStreak;
+  document.getElementById('lblTodayMarket').textContent = data.todayMarket;
+  document.getElementById('lblPortValue').textContent = data.portValue;
+  document.getElementById('lblHoldings').textContent = data.holdings;
+  document.getElementById('lblQuickTrade').textContent = data.quickTrade;
+  document.getElementById('btnBuy').textContent = data.buy;
+  document.getElementById('btnSell').textContent = data.sell;
+  document.getElementById('tradeQty').placeholder = data.msgShares;
+  document.getElementById('lblLeaderboard').textContent = data.rankTitle;
+  document.getElementById('lblThisWeek').textContent = data.thisWeek;
+  document.getElementById('lblAcademy').textContent = data.academy;
+
+  updateCashDisplay();
+  populateTradeSelect();
+  show(document.querySelector('.screen.active').id, false);
+}
+
+function updateCashDisplay() {
+  document.getElementById('cashDisplay').textContent = '💵 $' + state.cash.toLocaleString('en-US', {maximumFractionDigits: 0});
+}
+
+function populateTradeSelect() {
+  const select = document.getElementById('tradeSymbol');
+  const currentSelection = select.value || 'AAPL';
+  select.innerHTML = Object.keys(PRICES).map(sym => 
+    `<option value="${sym}">${sym} – $${PRICES[sym].toFixed(2)}</option>`
+  ).join('');
+  select.value = currentSelection;
+}
+
+function toggleLanguage() {
+  state.lang = state.lang === 'EN' ? 'VIE' : 'EN';
+  saveState();
+  updateUI();
+  updateUsernameModalLanguage();
+}
+
+function show(id, updateTabs = true){
+  if (updateTabs) {
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    document.querySelectorAll('.nav-tab').forEach((t,i)=>{
+      t.classList.toggle('active',['home','learn','portfolio','leaderboard'][i]===id);
+    });
+  }
+  if(id==='portfolio') { renderPortfolio(); drawChart(); }
+  if(id==='leaderboard') renderBoard();
+  if(id==='home') renderHome();
+  if(id==='learn') renderModules();
+}
+
+function selectStockToTrade(sym) {
+  state.selectedStock = sym; 
+  show('portfolio');
+  
+  document.getElementById('tradeSymbol').value = sym;
+  document.getElementById('tradeMsg').textContent = '';
+  
+  renderPortfolio(); 
+  drawChart(); 
+  
+  const zone = document.getElementById('tradeZone');
+  zone.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  zone.classList.add('highlight');
+  setTimeout(() => zone.classList.remove('highlight'), 1000);
+}
+
+function onSelectChange(sym) {
+  state.selectedStock = sym;
+  renderPortfolio();
+  drawChart();
+}
+
+function renderHome(){
+  const streak = document.getElementById('streakRow');
+  streak.innerHTML='';
+  for(let i=0;i<7;i++){
+    const d=document.createElement('div');
+    d.className='streak-dot'+(i<3?' done':i===3?' today':'');
+    d.textContent=i<3?'✓':i===3?'•':'';
+    streak.appendChild(d);
+  }
+  
+  const lang = state.lang;
+  const qm=document.getElementById('quickMarket');
+  qm.innerHTML=Object.entries(PRICES).map(([sym,p])=>{
+    const history = STOCK_HISTORIES[sym];
+    const firstPrice = history[0];
+    const chg = (((p - firstPrice) / firstPrice) * 100).toFixed(2);
+    const up = parseFloat(chg) >= 0;
+    return `<div class="holding-row" onclick="selectStockToTrade('${sym}')"><div class="holding-left"><div class="ticker-badge" style="background:${COLORS[sym]}22;color:${COLORS[sym]}">${sym}</div><div><div class="holding-name">${sym}</div><div class="holding-shares">${I18N[lang].tech}</div></div></div><div class="holding-right"><div class="holding-value">$${p.toFixed(2)}</div><div class="holding-change ${up?'up':'down'}">${up?'+':''}${chg}%</div></div></div>`;
+  }).join('');
+}
+
+// FIX: HIỂN THỊ ĐỦ 6 BÀI HỌC VỚI PHÂN CẤP KHÓA/MỞ KHÓA TUẦN TỰ
+function renderModules(){
+  const grid = document.getElementById('modulesGrid');
+  const lang = state.lang;
+  
+  // Cập nhật text số bài đã hoàn thành
+  document.getElementById('progressLabel').textContent = `${state.completedLessons.length}/6 ${I18N[lang].complete}`;
+
+  grid.innerHTML = moduleOrder.map((mId, index) => {
+    const m = modulesData[mId]; 
+    const local = m[lang];
+    const isDone = state.completedLessons.includes(mId);
+    
+    // Bài đầu tiên luôn mở, các bài sau yêu cầu bài trước đó phải hoàn thành
+    let isLocked = false;
+    if (index > 0) {
+      const prevModuleId = moduleOrder[index - 1];
+      if (!state.completedLessons.includes(prevModuleId)) {
+        isLocked = true;
+      }
+    }
+
+    let tagClass = 'tag-new';
+    let tagText = I18N[lang].tagNew;
+    if (isDone) {
+      tagClass = 'tag-done';
+      tagText = I18N[lang].tagDone;
+    } else if (isLocked) {
+      tagClass = 'tag-locked';
+      tagText = I18N[lang].tagLocked;
+    }
+
+    return `
+      <div class="module-card ${isLocked ? 'locked' : ''}" onclick="openLesson('${mId}', ${isLocked})">
+        <div class="module-tag ${tagClass}">${tagText}</div>
+        <div class="module-icon">${m.icon}</div>
+        <h3>${local.title}</h3>
+        <p>${local.desc}</p>
+      </div>
+    `;
+  }).join('');
+}
+
+function openLesson(id, isLocked){
+  if (isLocked) {
+    showToast(I18N[state.lang].msgLockErr);
+    return;
+  }
+  const m = modulesData[id]; const lang = state.lang; const local = m[lang];
+  const overlay=document.getElementById('lessonOverlay');
+  const content=document.getElementById('lessonContent');
+  
+  content.innerHTML=`
+    <h2 style="color:var(--txt3);">${m.icon} ${local.title}</h2>
+    <p style="margin-top:1.25rem; font-size:15px;">${local.text}</p>
+    <div class="lesson-quiz">
+      <p style="font-size:15px; margin-bottom:12px; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:8px;">🎯 Quick Quiz:</p>
+      <p>${local.q}</p>
+      ${local.opts.map((o,i)=>`<button class="quiz-opt" id="opt${i}" onclick="checkAns('${id}',${i},${local.ans})">${o}</button>`).join('')}
+    </div>
+    <p id="quizResult" style="font-size:14px;margin-top:1rem;min-height:18px; text-align:center; font-weight:bold;"></p>
+  `;
+  overlay.style.display='flex';
+}
+
+function checkAns(id, chosen, correct){
+  const lang = state.lang;
+  const opts = document.querySelectorAll('.quiz-opt');
+  opts.forEach(btn => btn.disabled = true); // Khóa không cho ấn tiếp khi đã chọn
+
+  if(chosen === correct) { 
+    document.getElementById(`opt${chosen}`).classList.add('correct');
+    document.getElementById('quizResult').className = "up";
+    document.getElementById('quizResult').textContent = I18N[lang].quizCorrect;
+    
+    if(!state.completedLessons.includes(id)) {
+      state.completedLessons.push(id);
+    } 
+    saveState(); 
+    setTimeout(() => {
+      document.getElementById('lessonOverlay').style.display='none';
+      renderModules();
+    }, 1500);
+  } else {
+    document.getElementById(`opt${chosen}`).classList.add('wrong');
+    document.getElementById('quizResult').className = "down";
+    document.getElementById('quizResult').textContent = I18N[lang].quizWrong;
+    setTimeout(() => {
+      opts.forEach(btn => btn.disabled = false);
+      document.getElementById(`opt${chosen}`).classList.remove('wrong');
+      document.getElementById('quizResult').textContent = "";
+    }, 1200);
+  }
+}
+
+function closeLesson(){ document.getElementById('lessonOverlay').style.display='none'; }
+
+function renderPortfolio(){
+  const lang = state.lang;
+  const total=calcPortfolio();
+  const change=total-10000;
+  document.getElementById('portValue').textContent='$'+total.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const pct=(change/10000*100).toFixed(2);
+  const el=document.getElementById('portChange');
+  el.className='port-change '+(change>=0?'up':'down');
+  el.textContent=(change>=0?'+':'')+change.toFixed(2)+' ('+pct+'%) ' + I18N[lang].allTime;
+  updateCashDisplay();
+
+  const badge = document.getElementById('chartTitleBadge');
+  if(state.selectedStock) {
+    badge.textContent = `${state.selectedStock} Live Chart`;
+    badge.style.color = COLORS[state.selectedStock];
+  } else {
+    badge.textContent = "Portfolio Overview";
+    badge.style.color = "var(--txt2)";
+  }
+
+  const list=document.getElementById('holdingsList');
+  const keys=Object.keys(state.holdings).filter(k=>state.holdings[k]>0);
+  document.getElementById('holdCount').textContent=keys.length+' ' + I18N[lang].positions;
+  
+  if(keys.length===0){
+    list.innerHTML=`<p style="color:var(--txt2);font-size:14px;padding:.5rem 0">${I18N[lang].noHoldings}</p>`;
+    return;
+  }
+  list.innerHTML=keys.map(sym=>{
+    const shares=state.holdings[sym];
+    const price=PRICES[sym];
+    const val=(shares*price).toFixed(2);
+    
+    const history = STOCK_HISTORIES[sym];
+    const chg=(((price - history[0]) / history[0]) * 100).toFixed(2);
+    const up=parseFloat(chg)>=0;
+    const isSelected = state.selectedStock === sym ? 'selected-stock' : '';
+
+    return `<div class="holding-row ${isSelected}" onclick="selectStockToTrade('${sym}')">
+      <div class="holding-left">
+        <div class="ticker-badge" style="background:${COLORS[sym]}22;color:${COLORS[sym]}">${sym}</div>
+        <div><div class="holding-name">${sym}</div><div class="holding-shares">${shares} ${lang==='EN'?'shares':'cổ phiếu'}</div></div>
+      </div>
+      <div class="holding-right">
+        <div class="holding-value">$${val}</div>
+        <div class="holding-change ${up?'up':'down'}">${up?'+':''}${chg}%</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function calcPortfolio(){
+  let total=state.cash;
+  Object.entries(state.holdings).forEach(([s,n])=>{total+=n*PRICES[s];});
+  return total;
+}
+
+function executeTrade(type){
+  const lang = state.lang;
+  const sym=document.getElementById('tradeSymbol').value;
+  const qty=parseInt(document.getElementById('tradeQty').value)||0;
+  const price=PRICES[sym];
+  const msg=document.getElementById('tradeMsg');
+  
+  if(qty<=0){ msg.textContent=I18N[lang].msgValidQty; return; }
+  
+  if(type==='buy'){
+    const cost=qty*price;
+    if(cost>state.cash){ msg.textContent=I18N[lang].msgNoCash + cost.toLocaleString(); return; }
+    state.cash-=cost; state.holdings[sym]=(state.holdings[sym]||0)+qty;
+    showToast('+' + qty + ' ' + sym + ' 🎉');
+  } else {
+    const have=state.holdings[sym]||0;
+    if(qty>have){ msg.textContent=I18N[lang].msgOnlyHave.replace('{have}', have); return; }
+    state.cash+=qty*price; state.holdings[sym]-=qty;
+    if(state.holdings[sym]===0) delete state.holdings[sym];
+    showToast('-' + qty + ' ' + sym);
+  }
+  
+  saveState();
+  renderPortfolio();
+  drawChart();
+}
+
+function drawChart() {
+  const canvas = document.getElementById('liveChart');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = rect.width * window.devicePixelRatio;
+  canvas.height = rect.height * window.devicePixelRatio;
+  ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+
+  const width = rect.width; const height = rect.height;
+  ctx.clearRect(0, 0, width, height);
+
+  let history = state.portfolioHistory;
+  let chartColor = '#10b981';
+
+  if (state.selectedStock && STOCK_HISTORIES[state.selectedStock]) {
+    history = STOCK_HISTORIES[state.selectedStock];
+    chartColor = COLORS[state.selectedStock];
+  } else {
+    const isUp = history[history.length - 1] >= history[0];
+    chartColor = isUp ? '#10b981' : '#f87171';
+  }
+
+  if(history.length < 2) return;
+
+  let minV = Math.min(...history); let maxV = Math.max(...history);
+  if (minV === maxV) { minV -= minV * 0.05; maxV += maxV * 0.05; }
+  const padding = 20;
+
+  ctx.strokeStyle = 'rgba(248, 250, 252, 0.03)';
+  ctx.lineWidth = 1;
+  for(let i = 1; i <= 3; i++) {
+    let y = padding + ((height - padding * 2) / 4) * i;
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke();
+  }
+
+  const points = [];
+  for (let i = 0; i < history.length; i++) {
+    const x = (i / (history.length - 1)) * width;
+    const y = height - padding - ((history[i] - minV) / (maxV - minV)) * (height - padding * 2);
+    points.push({x, y});
+  }
+
+  const gradient = ctx.createLinearGradient(0, 0, 0, height);
+  gradient.addColorStop(0, chartColor + '33');
+  gradient.addColorStop(1, chartColor + '00');
+
+  ctx.beginPath();
+  ctx.moveTo(points[0].x, height);
+  points.forEach(p => ctx.lineTo(p.x, p.y));
+  ctx.lineTo(points[points.length - 1].x, height);
+  ctx.closePath();
+  ctx.fillStyle = gradient; ctx.fill();
+
+  ctx.beginPath();
+  ctx.moveTo(points[0].x, points[0].y);
+  for(let i=1; i<points.length; i++) { ctx.lineTo(points[i].x, points[i].y); }
+  ctx.strokeStyle = chartColor;
+  ctx.lineWidth = 2.5; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  ctx.stroke();
+
+  const lastP = points[points.length - 1];
+  ctx.beginPath(); ctx.arc(lastP.x - 2, lastP.y, 4, 0, 2 * Math.PI);
+  ctx.fillStyle = chartColor; ctx.fill();
+}
+
+function renderBoard(){
+  const lang = state.lang;
+  const userDisplay = state.username || I18N[lang].you;
+  const ownRet=parseFloat(((calcPortfolio()-10000)/10000*100).toFixed(1));
+  const players=[
+    {name: 'Alex K. (Amsterdam High)', ret: '+31.4%', avatar: 'AK'},
+    {name: 'Minh T. (Chu Van An)', ret: '+24.5%', avatar: 'MT'},
+    {name: userDisplay, ret: (ownRet>=0?'+':'')+ownRet.toFixed(1)+'%', avatar: 'ME', you: true},
+  ];
+  players.sort((a,b)=>parseFloat(b.ret)-parseFloat(a.ret));
+  document.getElementById('boardList').innerHTML=players.map((p,i)=>`<div class="board-row${p.you?' you':''}"><div>${i+1}</div><div class="board-name">${p.name}</div><div class="board-ret">${p.ret}</div></div>`).join('');
+}
+
+function showToast(msg){
+  const t=document.createElement('div'); t.className='toast'; t.textContent=msg;
+  document.body.appendChild(t); setTimeout(()=>t.remove(),2500);
+}
+
+function simulateMarket() {
+  Object.keys(PRICES).forEach(sym => {
+    const shock = (Math.random() * 0.04) - 0.02; 
+    TRENDS[sym] = (TRENDS[sym] * 0.5) + (shock * 0.5);
+    let newPrice = PRICES[sym] * (1 + TRENDS[sym]);
+    if (newPrice < 1) newPrice = 1.00;
+    PRICES[sym] = parseFloat(newPrice.toFixed(2));
+
+    STOCK_HISTORIES[sym].push(PRICES[sym]);
+    if(STOCK_HISTORIES[sym].length > 40) STOCK_HISTORIES[sym].shift();
+  });
+
+  state.portfolioHistory.push(calcPortfolio());
+  if (state.portfolioHistory.length > 40) state.portfolioHistory.shift();
+
+  saveState();
+  populateTradeSelect();
+  
+  const activeTab = document.querySelector('.screen.active').id;
+  if(activeTab === 'portfolio') { renderPortfolio(); drawChart(); }
+  if(activeTab === 'home') renderHome();
+}
+
+loadState();
+updateUI();
+checkUsername();
+setInterval(simulateMarket, 3000);
+
+window.addEventListener('resize', () => {
+  if(document.getElementById('portfolio').classList.contains('active')) drawChart();
+});
+</script>
+</body>
+</html>
